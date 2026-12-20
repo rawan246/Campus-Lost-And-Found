@@ -1,0 +1,18 @@
+services:
+  server:
+    build: ./server
+    container_name: campuslostfound-server
+    restart: unless-stopped
+    env_file:
+      - ./server/.env
+    ports:
+      - "5000:5000"
+
+  client:
+    build: ./client
+    container_name: campuslostfound-client
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "8080:80"
