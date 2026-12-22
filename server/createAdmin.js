@@ -7,8 +7,8 @@ import userModel from "./models/user.js";
 const updateAdmin = async () => {
     try {
         const {
-            UID,
-            PWD,
+            MONGO_USER,
+            MONGO_PASSWORD,
             DB,
             ADMIN_USERNAME,
             ADMIN_EMAIL,
@@ -16,7 +16,7 @@ const updateAdmin = async () => {
         } = process.env;
 
         if (
-            !UID || !PWD || !DB ||
+            !MONGO_USER || !MONGO_PASSWORD || !DB ||
             !ADMIN_USERNAME || !ADMIN_EMAIL || !ADMIN_PASSWORD
         ) {
             throw new Error("Missing required environment variables.");
@@ -27,20 +27,18 @@ const updateAdmin = async () => {
         }
 
         const mongoURI =
-            `mongodb+srv://${UID}:${encodeURIComponent(PWD)}@campuslostfound.ucx7hzk.mongodb.net/${DB}`;
+            `mongodb+srv://${encodeURIComponent(MONGO_USER)}:${encodeURIComponent(MONGO_PASSWORD)}@campuslostfound.ucx7hzk.mongodb.net/${DB}`;
 
         await mongoose.connect(mongoURI);
 
         const email = ADMIN_EMAIL.trim().toLowerCase();
 
-        // Check whether the new email belongs to another account
         const emailOwner = await userModel.findOne({ email });
 
         if (emailOwner && emailOwner.accountType !== "Admin") {
             throw new Error("This email belongs to another user.");
         }
 
-        // Find the existing Admin account
         let admin = await userModel.findOne({ accountType: "Admin" });
 
         const hashedPassword = await bcrypt.hash(ADMIN_PASSWORD, 10);
@@ -67,7 +65,9 @@ const updateAdmin = async () => {
     } catch (error) {
         console.log("Error:", error.message);
     } finally {
-        await mongoose.disconnect();
+        if (mongoose.connection.readyState !== 0) {
+            await mongoose.disconnect();
+        }
     }
 };
 
