@@ -65,6 +65,16 @@ const locationOptions = [
   'Other'
 ]
 
+// Get today's local date
+const getTodayDate = () => {
+  const today = new Date()
+  const year = today.getFullYear()
+  const month = String(today.getMonth() + 1).padStart(2, '0')
+  const day = String(today.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
 function ReportItem() {
 
   const dispatch = useDispatch()
@@ -90,6 +100,18 @@ function ReportItem() {
 
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+
+  const todayDate = getTodayDate()
+
+  // Background colors inside the report card only
+  const reportBackground =
+    formData.type === 'Lost' ? '#FFF1F2' : '#F0FDF4'
+
+  const reportBorder =
+    formData.type === 'Lost' ? '#FCA5A5' : '#86EFAC'
+
+  const reportTextColor =
+    formData.type === 'Lost' ? '#B91C1C' : '#15803D'
 
   // Get Categories
   useEffect(() => {
@@ -211,6 +233,12 @@ function ReportItem() {
       return
     }
 
+    // Prevent future dates
+    if (formData.date > getTodayDate()) {
+      setError("Date cannot be in the future!")
+      return
+    }
+
     if (!confirmation) {
       setError("Please confirm that the information is correct!")
       return
@@ -290,21 +318,44 @@ function ReportItem() {
         <Row className="justify-content-center">
           <Col lg="9" md="11">
 
-            <Card className="border-0 shadow-sm"
-              style={{ borderRadius: '15px' }}>
+            {/* Only this report card changes color */}
+            <Card
+              className="shadow-sm"
+              style={{
+                borderRadius: '15px',
+                backgroundColor: reportBackground,
+                border: `2px solid ${reportBorder}`,
+                transition: 'background-color 0.3s ease'
+              }}
+            >
 
               <CardBody style={{ padding: '35px' }}>
 
+                <div
+                  className="text-center mb-4"
+                  style={{
+                    backgroundColor: reportBackground,
+                    border: `1px solid ${reportBorder}`,
+                    borderRadius: '10px',
+                    padding: '12px'
+                  }}
+                >
+                  <h5
+                    className="mb-0 fw-bold"
+                    style={{ color: reportTextColor }}
+                  >
+                    {formData.type === 'Lost'
+                      ? 'LOST ITEM REPORT'
+                      : 'FOUND ITEM REPORT'}
+                  </h5>
+                </div>
+
                 {message && (
-                  <Alert color="success">
-                    {message}
-                  </Alert>
+                  <Alert color="success">{message}</Alert>
                 )}
 
                 {error && (
-                  <Alert color="danger">
-                    {error}
-                  </Alert>
+                  <Alert color="danger">{error}</Alert>
                 )}
 
                 <Form onSubmit={handleSubmit}>
@@ -325,7 +376,12 @@ function ReportItem() {
 
                       <Col md="6" className="mb-2">
                         <div style={{
-                          border: '1px solid #D8E1EC',
+                          backgroundColor: formData.type === 'Lost'
+                            ? '#FECACA'
+                            : '#FFFFFF',
+                          border: formData.type === 'Lost'
+                            ? '2px solid #DC2626'
+                            : '1px solid #D8E1EC',
                           borderRadius: '10px',
                           padding: '15px'
                         }}>
@@ -339,7 +395,14 @@ function ReportItem() {
                               onChange={handleChange}
                             />
 
-                            <Label check for="lost">
+                            <Label
+                              check
+                              for="lost"
+                              style={{
+                                color: '#991B1B',
+                                fontWeight: 'bold'
+                              }}
+                            >
                               <FaSearch className="me-2" />
                               Lost Item
                             </Label>
@@ -349,7 +412,12 @@ function ReportItem() {
 
                       <Col md="6" className="mb-2">
                         <div style={{
-                          border: '1px solid #D8E1EC',
+                          backgroundColor: formData.type === 'Found'
+                            ? '#BBF7D0'
+                            : '#FFFFFF',
+                          border: formData.type === 'Found'
+                            ? '2px solid #16A34A'
+                            : '1px solid #D8E1EC',
                           borderRadius: '10px',
                           padding: '15px'
                         }}>
@@ -363,7 +431,14 @@ function ReportItem() {
                               onChange={handleChange}
                             />
 
-                            <Label check for="found">
+                            <Label
+                              check
+                              for="found"
+                              style={{
+                                color: '#166534',
+                                fontWeight: 'bold'
+                              }}
+                            >
                               <FaBoxOpen className="me-2" />
                               Found Item
                             </Label>
@@ -389,9 +464,7 @@ function ReportItem() {
                     </h5>
 
                     <FormGroup className="mb-3">
-                      <Label className="fw-semibold">
-                        Item Name
-                      </Label>
+                      <Label className="fw-semibold">Item Name</Label>
 
                       <Input
                         type="select"
@@ -407,15 +480,12 @@ function ReportItem() {
                             {item}
                           </option>
                         ))}
-
                       </Input>
                     </FormGroup>
 
                     {formData.itemName === 'Other' && (
                       <FormGroup className="mb-3">
-                        <Label className="fw-semibold">
-                          Enter Item Name
-                        </Label>
+                        <Label className="fw-semibold">Enter Item Name</Label>
 
                         <Input
                           type="text"
@@ -432,9 +502,7 @@ function ReportItem() {
 
                       <Col md="6">
                         <FormGroup className="mb-3">
-                          <Label className="fw-semibold">
-                            Category
-                          </Label>
+                          <Label className="fw-semibold">Category</Label>
 
                           <Input
                             type="select"
@@ -455,7 +523,6 @@ function ReportItem() {
                                 </option>
                               )
                             ))}
-
                           </Input>
                         </FormGroup>
                       </Col>
@@ -472,6 +539,7 @@ function ReportItem() {
                             name="date"
                             value={formData.date}
                             onChange={handleChange}
+                            max={todayDate}
                             required
                           />
                         </FormGroup>
@@ -480,9 +548,7 @@ function ReportItem() {
                     </Row>
 
                     <FormGroup className="mb-3">
-                      <Label className="fw-semibold">
-                        Description
-                      </Label>
+                      <Label className="fw-semibold">Description</Label>
 
                       <Input
                         type="textarea"
@@ -512,9 +578,7 @@ function ReportItem() {
                     </h5>
 
                     <FormGroup className="mb-3">
-                      <Label className="fw-semibold">
-                        Location
-                      </Label>
+                      <Label className="fw-semibold">Location</Label>
 
                       <Input
                         type="select"
@@ -530,15 +594,12 @@ function ReportItem() {
                             {location}
                           </option>
                         ))}
-
                       </Input>
                     </FormGroup>
 
                     {formData.location === 'Other' && (
                       <FormGroup className="mb-3">
-                        <Label className="fw-semibold">
-                          Enter Location
-                        </Label>
+                        <Label className="fw-semibold">Enter Location</Label>
 
                         <Input
                           type="text"
@@ -640,7 +701,6 @@ function ReportItem() {
                       )}
 
                     </div>
-
                   </div>
 
                   {/* Confirmation */}
@@ -652,11 +712,14 @@ function ReportItem() {
                       onChange={(e) => setConfirmation(e.target.checked)}
                     />
 
-                    <Label check for="confirmation"
+                    <Label
+                      check
+                      for="confirmation"
                       style={{
                         fontSize: '14px',
                         color: '#536274'
-                      }}>
+                      }}
+                    >
                       I confirm that the information provided is correct.
                     </Label>
                   </FormGroup>
