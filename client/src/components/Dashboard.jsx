@@ -402,136 +402,158 @@ export default function Dashboard() {
 
               ) : (
 
-                myItems.map((item) => (
+                myItems.map((item) => {
 
-                  <Card
-                    className="border-0 shadow-sm mb-3"
-                    key={item._id}
-                  >
+                  const isLost = item.type === 'Lost'
 
-                    <CardBody className="p-3">
+                  const reportBackground = isLost
+                    ? '#FFF1F2'
+                    : '#F0FDF4'
 
-                      <Row className="align-items-center">
+                  const reportBorder = isLost
+                    ? '#FCA5A5'
+                    : '#86EFAC'
 
-                        {/* Item Image */}
-                        <Col md="3" xs="12" className="mb-3 mb-md-0">
+                  const reportText = isLost
+                    ? '#B91C1C'
+                    : '#15803D'
 
-                          {item.image ? (
+                  return (
 
-                            <img
-                              src={item.image}
-                              alt={item.itemName}
-                              style={{
-                                width: '100%',
-                                height: '120px',
-                                objectFit: 'cover',
-                                borderRadius: '8px'
-                              }}
-                            />
+                    <Card
+                      className="shadow-sm mb-3"
+                      key={item._id}
+                      style={{
+                        backgroundColor: reportBackground,
+                        border: `2px solid ${reportBorder}`,
+                        borderRadius: '12px',
+                        transition: 'background-color 0.3s ease'
+                      }}
+                    >
 
-                          ) : (
+                      <CardBody className="p-3">
 
-                            <div
-                              className="d-flex align-items-center justify-content-center"
-                              style={{
-                                width: '100%',
-                                height: '120px',
-                                borderRadius: '8px',
-                                backgroundColor: '#E8EEF3'
-                              }}
+                        <Row className="align-items-center">
+
+                          {/* Item Image */}
+                          <Col md="3" xs="12" className="mb-3 mb-md-0">
+
+                            {item.image ? (
+
+                              <img
+                                src={item.image}
+                                alt={item.itemName}
+                                style={{
+                                  width: '100%',
+                                  height: '120px',
+                                  objectFit: 'cover',
+                                  borderRadius: '8px'
+                                }}
+                              />
+
+                            ) : (
+
+                              <div
+                                className="d-flex align-items-center justify-content-center"
+                                style={{
+                                  width: '100%',
+                                  height: '120px',
+                                  borderRadius: '8px',
+                                  backgroundColor: '#FFFFFF'
+                                }}
+                              >
+                                <FaBoxOpen size={35} color="#244B7A" />
+                              </div>
+
+                            )}
+
+                          </Col>
+
+                          {/* Item Information */}
+                          <Col md="5" xs="12">
+
+                            <Badge
+                              color={isLost ? 'danger' : 'success'}
+                              className="mb-2"
                             >
-                              <FaBoxOpen size={35} color="#244B7A" />
-                            </div>
-
-                          )}
-
-                        </Col>
-
-                        {/* Item Information */}
-                        <Col md="5" xs="12">
-
-                          <Badge
-                            color={item.type === 'Found' ? 'success' : 'danger'}
-                            className="mb-2"
-                          >
-                            {item.type.toUpperCase()}
-                          </Badge>
-
-                          {item.isResolved && (
-                            <Badge color="secondary" className="ms-2 mb-2">
-                              Resolved
+                              {item.type.toUpperCase()}
                             </Badge>
-                          )}
 
-                          <h5 className="fw-bold mb-2" style={{ color: '#244B7A' }}>
-                            {item.itemName}
-                          </h5>
+                            {item.isResolved && (
+                              <Badge color="secondary" className="ms-2 mb-2">
+                                Resolved
+                              </Badge>
+                            )}
 
-                          <p className="text-muted mb-1">
-                            <FaMapMarkerAlt className="me-2" />
-                            {item.location}
-                          </p>
+                            <h5
+                              className="fw-bold mb-2"
+                              style={{ color: reportText }}
+                            >
+                              {item.itemName}
+                            </h5>
 
-                          <p className="text-muted small mb-0">
-                            {item.category} | {new Date(item.date).toLocaleDateString()}
-                          </p>
+                            <p className="mb-1" style={{ color: '#526174' }}>
+                              <FaMapMarkerAlt className="me-2" />
+                              {item.location}
+                            </p>
 
-                        </Col>
+                            <p className="small mb-0" style={{ color: '#68778A' }}>
+                              {item.category} | {new Date(item.date).toLocaleDateString()}
+                            </p>
 
-                        {/* Action Buttons */}
-                        <Col md="4" xs="12" className="mt-3 mt-md-0">
+                          </Col>
 
-                          <div className="d-flex flex-wrap gap-2">
+                          {/* Action Buttons */}
+                          <Col md="4" xs="12" className="mt-3 mt-md-0">
 
-                            {/* View Button */}
-                            <Link to={`/item-details?itemId=${item._id}`}>
+                            <div className="d-flex flex-wrap gap-2">
 
-                              <Button color="primary" size="sm">
-                                View
-                              </Button>
+                              <Link to={`/item-details?itemId=${item._id}`}>
 
-                            </Link>
+                                <Button color="primary" size="sm">
+                                  View
+                                </Button>
 
-                            {/* Edit Button */}
-                            <Link to={`/edit-item/${item._id}`}>
+                              </Link>
+
+                              <Link to={`/edit-item/${item._id}`}>
+
+                                <Button
+                                  color="secondary"
+                                  outline
+                                  size="sm"
+                                >
+                                  Edit
+                                </Button>
+
+                              </Link>
 
                               <Button
-                                color="secondary"
+                                color="danger"
                                 outline
                                 size="sm"
+                                disabled={deleteLoading === item._id}
+                                onClick={() => handleDelete(item._id)}
                               >
-                                Edit
+                                <FaTrash className="me-1" />
+
+                                {deleteLoading === item._id
+                                  ? "Deleting..."
+                                  : "Delete"}
+
                               </Button>
 
-                            </Link>
+                            </div>
 
-                            {/* Delete Button */}
-                            <Button
-                              color="danger"
-                              outline
-                              size="sm"
-                              disabled={deleteLoading === item._id}
-                              onClick={() => handleDelete(item._id)}
-                            >
-                              <FaTrash className="me-1" />
+                          </Col>
 
-                              {deleteLoading === item._id
-                                ? "Deleting..."
-                                : "Delete"}
+                        </Row>
 
-                            </Button>
+                      </CardBody>
+                    </Card>
 
-                          </div>
-
-                        </Col>
-
-                      </Row>
-
-                    </CardBody>
-
-                  </Card>
-
-                ))
+                  )
+                })
 
               )}
 
